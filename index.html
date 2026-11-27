@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusSupply | Manajemen Rantai Pasok Perlengkapan Kampus</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-stone-100 text-stone-800 font-sans antialiased">
+
+  <!-- HALAMAN DEPAN (DARK MONOCHROME + ANIMASI HUJAN + LOGIN/REGISTER) -->
+  <div id="login-screen" class="relative min-h-screen w-full bg-black text-white overflow-hidden flex items-center">
+    
+    <!-- Opsional: Video Latar (Otomatis aktif jika Anda menaruh file 'bg.mp4' di folder web) -->
+    <video id="bg-video" autoplay muted loop playsinline
+      class="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none">
+      <source src="bg.mp4" type="video/mp4" />
+    </video>
+
+    <!-- Ilustrasi Siluet Monokrom Bawaan (Tampil jika bg.mp4 tidak digunakan) -->
+    <div id="fallback-art" class="absolute inset-0 pointer-events-none select-none overflow-hidden">
+      <div class="hero-silhouette"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-transparent"></div>
+    </div>
+
+    <!-- Kanvas Animasi Hujan Vertikal -->
+    <canvas id="rain-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
+
+    <!-- Kontainer Form Login & Register -->
+    <div class="relative z-20 w-full max-w-6xl mx-auto px-8 sm:px-14 lg:px-20 py-12">
+      <div class="w-full max-w-sm">
+        
+        <!-- Identitas Aplikasi -->
+        <div class="flex items-center gap-2 text-xs tracking-widest uppercase text-zinc-400 mb-8">
+          <i data-lucide="layers" class="w-4 h-4 text-white"></i>
+          <span>CampusSupply • Logistik Kampus</span>
+        </div>
+
+        <!-- MODE 1: FORM LOGIN -->
+        <div id="auth-login-box" class="auth-panel">
+          <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-white mb-8">Login</h1>
+
+          <form id="login-form" class="space-y-6">
+            <div class="input-group">
+              <label for="login-username" class="block text-xs text-zinc-300 mb-1">Username *</label>
+              <input type="text" id="login-username" required autocomplete="off"
+                placeholder="admin.logistik"
+                class="underline-input w-full py-2 text-sm text-white placeholder-zinc-600 focus:outline-none" />
+            </div>
+
+            <div class="input-group">
+              <label for="login-password" class="block text-xs text-zinc-300 mb-1">Password *</label>
+              <input type="password" id="login-password" required
+                placeholder="••••••••"
+                class="underline-input w-full py-2 text-sm text-white placeholder-zinc-600 focus:outline-none" />
+            </div>
+
+            <div class="pt-2">
+              <button type="submit" class="glow-btn w-full py-2.5 text-sm font-medium text-white tracking-wide">
+                Sign in
+              </button>
+            </div>
+          </form>
+
+          <p class="text-xs text-zinc-400 mt-5 text-center">
+            Not registered?
+            <button type="button" onclick="toggleAuthMode('register')"
+              class="text-white font-medium hover:underline ml-1">
+              Create an account
+            </button>
+          </p>
+        </div>
+
+        <!-- MODE 2: FORM REGISTER -->
+        <div id="auth-register-box" class="auth-panel hidden">
+          <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-white mb-7">Register</h1>
+
+          <form id="register-form" class="space-y-5">
+            <div class="input-group">
+              <label for="reg-fullname" class="block text-xs text-zinc-300 mb-1">Full Name *</label>
+              <input type="text" id="reg-fullname" required autocomplete="off"
+                placeholder="Nama Lengkap Koordinator"
+                class="underline-input w-full py-1.5 text-sm text-white placeholder-zinc-600 focus:outline-none" />
+            </div>
+
+            <div class="input-group">
+              <label for="reg-username" class="block text-xs text-zinc-300 mb-1">Username *</label>
+              <input type="text" id="reg-username" required autocomplete="off"
+                placeholder="koordinator.if"
+                class="underline-input w-full py-1.5 text-sm text-white placeholder-zinc-600 focus:outline-none" />
+            </div>
+
+            <div class="input-group">
+              <label for="reg-email" class="block text-xs text-zinc-300 mb-1">Email *</label>
+              <input type="email" id="reg-email" required autocomplete="off"
+                placeholder="logistik@kampus.ac.id"
+                class="underline-input w-full py-1.5 text-sm text-white placeholder-zinc-600 focus:outline-none" />
+            </div>
+
+            <div class="input-group">
+              <label for="reg-password" class="block text-xs text-zinc-300 mb-1">Password *</label>
+              <input type="password" id="reg-password" required
+                placeholder="••••••••"
+                class="underline-input w-full py-1.5 text-sm text-white placeholder-zinc-600 focus:outline-none" />
+            </div>
+
+            <div class="pt-2">
+              <button type="submit" class="glow-btn w-full py-2.5 text-sm font-medium text-white tracking-wide">
+                Create
+              </button>
+            </div>
+          </form>
+
+          <p class="text-xs text-zinc-400 mt-5 text-center">
+            Already registered?
+            <button type="button" onclick="toggleAuthMode('login')"
+              class="text-white font-medium hover:underline ml-1">
+              Sign in
+            </button>
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- APLIKASI UTAMA (DASHBOARD CAMPUSSUPPLY) -->
+  <div id="app-screen" class="hidden min-h-screen flex flex-col">
+
+    <!-- STICKY TOP HEADER -->
+    <header class="no-print sticky top-0 z-30 bg-white border-b border-stone-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6">
+        <div class="h-16 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-2.5">
+            <div class="bg-emerald-700 text-white p-2 rounded-lg">
+              <i data-lucide="layers" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <span class="font-bold text-stone-900 text-base block leading-none">CampusSupply</span>
+              <span class="text-[11px] text-stone-500">Rantai Pasok Perlengkapan</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="openTxModal('MASUK')"
+              class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold px-3 py-2 rounded-lg flex items-center gap-1.5 transition">
+              <i data-lucide="package-plus" class="w-4 h-4"></i>
+              <span class="hidden sm:inline">Restock Vendor</span>
+            </button>
+            <button onclick="openTxModal('KELUAR')"
+              class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-3 py-2 rounded-lg flex items-center gap-1.5 transition">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span class="hidden sm:inline">Distribusi Langsung</span>
+            </button>
+
+            <div class="h-6 w-px bg-stone-200 mx-1"></div>
+
+            <span id="user-badge" class="hidden md:inline-block text-xs font-medium text-stone-600 bg-stone-100 px-3 py-1.5 rounded-lg">
+              Staf Demo
+            </span>
+            <button onclick="logout()" title="Keluar ke halaman depan"
+              class="p-2 text-stone-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition">
+              <i data-lucide="log-out" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- NAVIGASI TAB ATAS -->
+        <nav class="flex gap-1 overflow-x-auto pt-1">
+          <button onclick="switchTab('overview')" data-tab="overview"
+            class="tab-btn active px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap flex items-center gap-2">
+            <i data-lucide="grid" class="w-4 h-4"></i> Ringkasan &amp; Stok
+          </button>
+          <button onclick="switchTab('requests')" data-tab="requests"
+            class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap flex items-center gap-2">
+            <i data-lucide="clipboard-list" class="w-4 h-4"></i> Antrean Permintaan
+            <span id="pending-badge" class="bg-amber-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+          </button>
+          <button onclick="switchTab('catalog')" data-tab="catalog"
+            class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap flex items-center gap-2">
+            <i data-lucide="tag" class="w-4 h-4"></i> Master Perlengkapan
+          </button>
+          <button onclick="switchTab('audit')" data-tab="audit"
+            class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap flex items-center gap-2">
+            <i data-lucide="history" class="w-4 h-4"></i> Jejak Distribusi
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="no-print hidden fixed bottom-5 right-5 bg-stone-900 text-white px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm flex items-center gap-2.5 z-50">
+      <i data-lucide="info" class="w-4 h-4 text-amber-400"></i>
+      <span id="toast-msg">Notifikasi</span>
+    </div>
+
+    <!-- KONTEN UTAMA -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1">
+
+      <!-- TAB 1: RINGKASAN & KARTU STOK -->
+      <section id="view-overview" class="tab-view space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-stone-200 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-medium text-stone-500">Total Unit di Gudang</p>
+              <p id="metric-total-stok" class="text-2xl font-bold text-stone-900 mt-1">0</p>
+              <p class="text-[11px] text-emerald-700 mt-1">Tersebar di <span id="metric-total-sku">0</span> varian item</p>
+            </div>
+            <div class="bg-emerald-50 text-emerald-700 p-3.5 rounded-xl">
+              <i data-lucide="archive" class="w-6 h-6"></i>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-stone-200 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-medium text-stone-500">Permintaan Belum Diproses</p>
+              <p id="metric-pending" class="text-2xl font-bold text-amber-600 mt-1">0</p>
+              <p class="text-[11px] text-stone-500 mt-1">Pengajuan dari kelas &amp; panitia</p>
+            </div>
+            <div class="bg-amber-50 text-amber-600 p-3.5 rounded-xl">
+              <i data-lucide="clock" class="w-6 h-6"></i>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-stone-200 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-medium text-stone-500">Total Unit Tersalurkan</p>
+              <p id="metric-distributed" class="text-2xl font-bold text-stone-900 mt-1">0</p>
+              <p class="text-[11px] text-stone-500 mt-1">Akumulasi distribusi selesai</p>
+            </div>
+            <div class="bg-stone-100 text-stone-700 p-3.5 rounded-xl">
+              <i data-lucide="check-circle" class="w-6 h-6"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-1.5" id="category-filters">
+            <button onclick="setCategoryFilter('ALL')" data-cat="ALL" class="cat-pill active px-3 py-1.5 rounded-lg text-xs font-semibold transition">Semua</button>
+            <button onclick="setCategoryFilter('Almamater')" data-cat="Almamater" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition">Almamater</button>
+            <button onclick="setCategoryFilter('Modul Praktikum')" data-cat="Modul Praktikum" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition">Modul Praktikum</button>
+            <button onclick="setCategoryFilter('Merchandise')" data-cat="Merchandise" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition">Merchandise Acara</button>
+          </div>
+
+          <div class="relative w-full sm:w-64">
+            <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-2.5"></i>
+            <input type="text" id="search-stock" oninput="renderStockCards()" placeholder="Cari kode atau nama item..."
+              class="w-full pl-9 pr-3 py-1.5 border border-stone-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+        </div>
+
+        <div id="stock-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- TAB 2: ANTREAN PERMINTAAN DISTRIBUSI -->
+      <section id="view-requests" class="tab-view hidden space-y-6">
+        <div class="bg-white p-5 rounded-2xl border border-stone-200">
+          <h3 class="font-bold text-sm text-stone-900 mb-1">Buat Pengajuan Permintaan Baru</h3>
+          <p class="text-xs text-stone-500 mb-4">Simulasi permintaan perlengkapan dari koordinator kelas, laboratorium, atau panitia kegiatan.</p>
+          <form id="form-new-request" class="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <input type="text" id="req-pemohon" required placeholder="Pemohon (mis. Kelas IF-5C)"
+              class="px-3 py-2 border border-stone-300 rounded-xl text-xs" />
+            <select id="req-item" required class="px-3 py-2 border border-stone-300 rounded-xl text-xs"></select>
+            <input type="number" id="req-qty" min="1" required placeholder="Jumlah diminta"
+              class="px-3 py-2 border border-stone-300 rounded-xl text-xs" />
+            <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold rounded-xl text-xs py-2 transition">
+              + Ajukan Permintaan
+            </button>
+          </form>
+        </div>
+
+        <div id="requests-list" class="space-y-3"></div>
+      </section>
+
+      <!-- TAB 3: MASTER PERLENGKAPAN -->
+      <section id="view-catalog" class="tab-view hidden space-y-6">
+        <div class="bg-white p-5 rounded-2xl border border-stone-200">
+          <h3 class="font-bold text-sm text-stone-900 mb-3">Registrasi Varian Perlengkapan</h3>
+          <form id="form-add-item" class="grid grid-cols-1 md:grid-cols-5 gap-3">
+            <input type="text" id="add-kode" required placeholder="Kode SKU (mis. ALM-XXL)"
+              class="px-3 py-2 border border-stone-300 rounded-xl text-xs" />
+            <input type="text" id="add-nama" required placeholder="Nama Perlengkapan"
+              class="px-3 py-2 border border-stone-300 rounded-xl text-xs" />
+            <select id="add-kategori" class="px-3 py-2 border border-stone-300 rounded-xl text-xs">
+              <option value="Almamater">Almamater</option>
+              <option value="Modul Praktikum">Modul Praktikum</option>
+              <option value="Merchandise">Merchandise</option>
+            </select>
+            <input type="number" id="add-kapasitas" min="10" value="100" required placeholder="Target Kapasitas"
+              class="px-3 py-2 border border-stone-300 rounded-xl text-xs" />
+            <button type="submit" class="bg-stone-900 hover:bg-stone-800 text-white font-semibold rounded-xl text-xs py-2 transition">
+              Simpan Varian
+            </button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-stone-50 text-stone-600 text-xs uppercase border-b border-stone-200">
+                <tr>
+                  <th class="px-5 py-3">SKU</th>
+                  <th class="px-5 py-3">Nama Perlengkapan</th>
+                  <th class="px-5 py-3">Kategori</th>
+                  <th class="px-5 py-3">Stok / Kapasitas</th>
+                  <th class="px-5 py-3 text-right">Tindakan</th>
+                </tr>
+              </thead>
+              <tbody id="catalog-table" class="divide-y divide-stone-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: JEJAK DISTRIBUSI & AUDIT -->
+      <section id="view-audit" class="tab-view hidden space-y-4">
+        <div class="no-print bg-white p-4 rounded-2xl border border-stone-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold text-stone-600">Tampilkan:</span>
+            <select id="audit-filter" onchange="renderAuditTable()" class="px-3 py-1.5 border border-stone-300 rounded-lg text-xs">
+              <option value="ALL">Semua Aktivitas</option>
+              <option value="MASUK">Pasokan Masuk (Vendor)</option>
+              <option value="KELUAR">Distribusi Keluar</option>
+            </select>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="resetDemo()" class="px-3 py-1.5 border border-stone-300 hover:bg-stone-100 text-stone-700 rounded-lg text-xs font-semibold">
+              Reset Simulasi
+            </button>
+            <button onclick="window.print()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak Berita Acara
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden">
+          <div class="px-5 py-4 border-b border-stone-200">
+            <h3 class="font-bold text-sm text-stone-900">Log Pergerakan Rantai Pasok</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-stone-50 text-stone-600 text-xs uppercase border-b border-stone-200">
+                <tr>
+                  <th class="px-5 py-3">Waktu</th>
+                  <th class="px-5 py-3">Arus</th>
+                  <th class="px-5 py-3">Item</th>
+                  <th class="px-5 py-3">Jumlah</th>
+                  <th class="px-5 py-3">Keterangan / Pihak Terkait</th>
+                </tr>
+              </thead>
+              <tbody id="audit-table" class="divide-y divide-stone-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL TRANSAKSI CEPAT -->
+  <div id="tx-modal" class="hidden fixed inset-0 bg-stone-900/50 backdrop-blur-xs z-40 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl border border-stone-200 shadow-xl p-6 animate-pop">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modal-title" class="font-bold text-base text-stone-900">Catat Transaksi</h3>
+        <button onclick="closeTxModal()" class="p-1 text-stone-400 hover:text-stone-700 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="form-modal-tx" class="space-y-4">
+        <input type="hidden" id="modal-type" value="MASUK" />
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1">Pilih Perlengkapan</label>
+          <select id="modal-item-select" required class="w-full px-3 py-2 border border-stone-300 rounded-xl text-sm"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1">Jumlah Unit</label>
+          <input type="number" id="modal-qty" min="1" required placeholder="Masukkan jumlah"
+            class="w-full px-3 py-2 border border-stone-300 rounded-xl text-sm" />
+        </div>
+        <div>
+          <label id="modal-party-label" class="block text-xs font-semibold text-stone-700 mb-1">Vendor Pengirim</label>
+          <input type="text" id="modal-party" required placeholder="Nama vendor atau penerima"
+            class="w-full px-3 py-2 border border-stone-300 rounded-xl text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeTxModal()" class="px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-100 rounded-xl">
+            Batal
+          </button>
+          <button type="submit" id="modal-submit-btn" class="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2 text-xs font-semibold rounded-xl">
+            Simpan Data
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

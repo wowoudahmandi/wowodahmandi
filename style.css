@@ -1,0 +1,126 @@
+/* Input bergaris bawah transparan (sesuai gaya video) */
+.underline-input {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.underline-input:focus {
+  border-bottom-color: #ffffff;
+  box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.7);
+}
+
+/* Tombol transparan dengan efek glow putih saat hover */
+.glow-btn {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  transition: all 0.3s ease;
+}
+
+.glow-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: #ffffff;
+  box-shadow: 0 0 24px rgba(255, 255, 255, 0.38);
+}
+
+/* Animasi perpindahan form Login <-> Register */
+.auth-panel {
+  animation: fadeAuth 0.28s ease-out;
+}
+
+@keyframes fadeAuth {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Latar siluet cahaya monokrom di sisi kanan layar depan */
+.hero-silhouette {
+  position: absolute;
+  right: -5%;
+  top: 0;
+  width: 65%;
+  height: 100%;
+  background:
+    radial-gradient(circle at 68% 42%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.05) 32%, transparent 65%),
+    linear-gradient(115deg, transparent 44%, rgba(255, 255, 255, 0.22) 45%, rgba(255, 255, 255, 0.04) 46%, transparent 48%);
+  filter: contrast(120%);
+}
+
+/* Transisi tab dashboard */
+.tab-view {
+  animation: slideUp 0.2s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-pop {
+  animation: popIn 0.18s ease-out;
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Tab Navigasi Atas */
+.tab-btn {
+  border-color: transparent;
+  color: #57534e;
+}
+
+.tab-btn:hover {
+  color: #1c1917;
+  background-color: #fafaf9;
+}
+
+.tab-btn.active {
+  border-color: #047857;
+  color: #047857;
+}
+
+/* Pill Filter Kategori */
+.cat-pill {
+  background-color: #f5f5f4;
+  color: #57534e;
+}
+
+.cat-pill:hover {
+  background-color: #e7e5e4;
+}
+
+.cat-pill.active {
+  background-color: #047857;
+  color: #ffffff;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background-color: #ffffff !important;
+  }
+}
